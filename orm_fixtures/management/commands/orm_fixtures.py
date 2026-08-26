@@ -66,7 +66,7 @@ class Command(BaseCommand):
         # Execute delayed fixtures.
         while delayed:
             circular = True
-            for fixture, func in delayed.items():
+            for fixture, func in list(delayed.items()):
                 if loaded.issuperset(func._requires):
                     load(fixture, func, verbosity)
                     loaded.add(fixture)
@@ -84,5 +84,5 @@ def get_app_label(app_module):
 
 def load(fixture, func, verbosity):
     if verbosity:
-        print 'Loading ORM fixture: %s' % fixture
+        print('Loading ORM fixture: %s' % fixture)
     func(verbosity)
