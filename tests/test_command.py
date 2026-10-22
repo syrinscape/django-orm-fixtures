@@ -58,3 +58,25 @@ class CommandTests(TestCase):
         Command().handle("second", "first", verbosity=0)
 
         self.assertEqual(calls, [("first", 0), ("second", 0)])
+
+
+class MigrationFixtureTests(TestCase):
+    @patch("orm_fixtures.management.call_command")
+    def test_migration_loads_legacy_fixture_names_once(self, call_command):
+        from django.db.models import signals
+
+        models_module = types.ModuleType("example.models")
+        app_config = types.ModuleType("example.apps")
+        app_config.models_module = models_module
+        signals.post_migrate.send(
+            sender=app_config, verbosity=2, interactive=False, using="default"
+        )
+        if hasattr(signals, "post_syncdb"):
+            signals.post_syncdb.send(
+                sender=models_module, app=models_module, verbosity=2,
+                interactive=False, db="default"
+            )
+
+        call_command.assert_called_once_with(
+            "orm_fixtures", "example.example", "example.post_syncdb", verbosity=2
+        )
