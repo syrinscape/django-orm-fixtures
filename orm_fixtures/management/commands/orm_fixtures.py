@@ -11,10 +11,12 @@ except ImportError:
 
 class Command(BaseCommand):
     help = 'Loads the named fixtures, or the default for each installed app.'
-    args = "[fixture ...]"
+    def add_arguments(self, parser):
+        parser.add_argument("fixtures", nargs="*")
 
     @atomic
     def handle(self, *fixtures, **options):
+        fixtures = options.pop("fixtures", fixtures)
         verbosity = int(options.get('verbosity', 1))
         delayed = {}
         loaded = set()
