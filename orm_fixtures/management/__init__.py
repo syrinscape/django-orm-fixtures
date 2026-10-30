@@ -6,4 +6,11 @@ def post_syncdb(app, verbosity, **kwargs):
     fixtures = ['%s.%s' % (app_label, app_label), '%s.post_syncdb' % app_label]
     call_command('orm_fixtures', verbosity=verbosity, *fixtures)
 
-signals.post_syncdb.connect(post_syncdb)
+def post_migrate(sender, verbosity, **kwargs):
+    post_syncdb(sender.models_module, verbosity, **kwargs)
+
+
+if hasattr(signals, "post_syncdb"):
+    signals.post_syncdb.connect(post_syncdb)
+else:
+    signals.post_migrate.connect(post_migrate)
